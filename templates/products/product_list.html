@@ -204,8 +204,18 @@
     supplierSelect.addEventListener('change', () => productFiltersForm.submit());
     sortSelect.addEventListener('change', () => productFiltersForm.submit());
 
-    // TODO(student): по клику на строку таблицы (класс admin-editable-row, data-edit-url)
-    // открывать страницу редактирования, игнорируя клики по ссылкам и кнопкам.
+    const adminRows = document.querySelectorAll('.admin-editable-row');
+    adminRows.forEach((row) => {
+        row.addEventListener('click', (event) => {
+            if (event.target.closest('a, button, input, select, textarea')) {
+                return;
+            }
+            const targetUrl = row.dataset.editUrl;
+            if (targetUrl) {
+                window.location.href = targetUrl;
+            }
+        });
+    });
 </script>
 {% endif %}
 {% endblock %}
