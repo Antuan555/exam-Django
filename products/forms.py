@@ -1,12 +1,9 @@
 from django import forms
-from PIL import Image
-from django.core.files.uploadedfile import InMemoryUploadedFile
-import io
 from .models import Product
 
 
 class ProductForm(forms.ModelForm):
-    """Форма для создания/редактирования товара"""
+    """Форма для создания и редактирования карточки книги"""
 
     class Meta:
         model = Product
@@ -33,32 +30,10 @@ class ProductForm(forms.ModelForm):
         self.fields['price'].help_text = 'Цена в рублях'
         self.fields['discount'].help_text = 'Скидка в процентах (0-100)'
         self.fields['quantity'].help_text = 'Количество на складе (не может быть отрицательным)'
-        self.fields['image'].help_text = 'Изображение товара (опционально, не больше 300x200)'
+        self.fields['image'].help_text = 'Обложка (опционально, не больше 300x200 пикселей)'
 
     def clean_image(self):
         image = self.cleaned_data.get('image')
-        if not image:
-            return image
-
-        uploaded_image = Image.open(image)
-        max_width = 300
-        max_height = 200
-
-        if uploaded_image.width <= max_width and uploaded_image.height <= max_height:
-            image.seek(0)
-            return image
-
-        uploaded_image.thumbnail((max_width, max_height))
-        buffer = io.BytesIO()
-        image_format = uploaded_image.format or 'PNG'
-        uploaded_image.save(buffer, format=image_format)
-        buffer.seek(0)
-
-        return InMemoryUploadedFile(
-            file=buffer,
-            field_name='image',
-            name=image.name,
-            content_type=image.content_type,
-            size=buffer.getbuffer().nbytes,
-            charset=None,
-        )
+        # TODO(student): проверка размера обложки (например, не больше 300x200) и/или
+        # уменьшение через Pillow (раньше логика была здесь; восстановите при необходимости).
+        return image

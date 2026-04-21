@@ -16,7 +16,7 @@ def get_user_role(user):
 
 # /products?search="test user"
 def product_list(request):
-    """Список электрозапчастей с учетом роли пользователя"""
+    """Список книг в каталоге с учётом роли пользователя"""
     user_role = get_user_role(request.user) if request.user.is_authenticated else 'guest'
 
     # Базовый queryset
@@ -38,17 +38,13 @@ def product_list(request):
 
         # Фильтр по поставщику
         supplier_filter = request.GET.get('supplier', '')
-        if supplier_filter:
-            products = products.filter(supplier__id=supplier_filter)
+        # TODO(student): при непустом supplier_filter отфильтровать products по supplier__id
+        # (селект в шаблоне уже передаёт GET-параметр supplier).
 
         # Сортировка
         sort_by = request.GET.get('sort', 'name')
-        if sort_by == 'quantity_asc':
-            products = products.order_by('quantity')
-        elif sort_by == 'quantity_desc':
-            products = products.order_by('-quantity')
-        else:
-            products = products.order_by('name')
+        # TODO(student): учесть sort_by — quantity_asc / quantity_desc / name (см. шаблон каталога).
+        products = products.order_by('name')
 
         suppliers = Supplier.objects.all()
     else:
@@ -61,7 +57,7 @@ def product_list(request):
         products = products.order_by('name')
 
     # Пагинация
-    paginator = Paginator(products, 10)  # 10 товаров на страницу
+    paginator = Paginator(products, 10)  # 10 позиций на страницу
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
@@ -79,7 +75,7 @@ def product_list(request):
 
 @login_required
 def product_create(request):
-    """Создание новой электрозапчасти (только для администраторов)"""
+    """Добавление новой книги (только для администраторов)"""
     if not request.user.is_superuser:
         messages.error(request, 'У вас нет прав для выполнения этого действия.')
         return redirect('products:product_list')
@@ -88,21 +84,21 @@ def product_create(request):
         form = ProductForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
-            messages.success(request, 'Электрозапчасть успешно создана.')
+            messages.success(request, 'Книга успешно добавлена в каталог.')
             return redirect('products:product_list')
     else:
         form = ProductForm()
 
     return render(request, 'products/product_form.html', {
         'form': form,
-        'title': 'Добавить электрозапчасть',
+        'title': 'Добавить книгу',
         'user_role': get_user_role(request.user)
     })
 
 
 @login_required
 def product_update(request, pk):
-    """Редактирование электрозапчасти (только для администраторов)"""
+    """Редактирование карточки книги (только для администраторов)"""
     if not request.user.is_superuser:
         messages.error(request, 'У вас нет прав для выполнения этого действия.')
         return redirect('products:product_list')
@@ -112,11 +108,10 @@ def product_update(request, pk):
     if request.method == 'POST':
         form = ProductForm(request.POST, request.FILES, instance=product)
         if form.is_valid():
-            # Удаляем старое изображение, если оно заменено
-            if 'image' in request.FILES and product.image:
-                product.image.delete()
+            # TODO(student): если загружена новая обложка ('image' в request.FILES),
+            # удалить старый файл product.image с диска (и из поля), чтобы не копить мусор.
             form.save()
-            messages.success(request, 'Электрозапчасть успешно обновлена.')
+            messages.success(request, 'Книга успешно обновлена.')
             return redirect('products:product_list')
     else:
         form = ProductForm(instance=product)
@@ -124,14 +119,14 @@ def product_update(request, pk):
     return render(request, 'products/product_form.html', {
         'form': form,
         'product': product,
-        'title': 'Редактировать электрозапчасть',
+        'title': 'Редактировать книгу',
         'user_role': get_user_role(request.user)
     })
 
 
 @login_required
 def product_delete(request, pk):
-    """Удаление электрозапчасти (только для администраторов)"""
+    """Удаление книги из каталога (только для администраторов)"""
     if not request.user.is_superuser:
         messages.error(request, 'У вас нет прав для выполнения этого действия.')
         return redirect('products:product_list')
@@ -145,7 +140,7 @@ def product_delete(request, pk):
         if product.image:
             product.image.delete()
         product.delete()
-        messages.success(request, 'Электрозапчасть успешно удалена.')
+        messages.success(request, 'Книга успешно удалена из каталога.')
         return redirect('products:product_list')
 
     return render(request, 'products/product_confirm_delete.html', {

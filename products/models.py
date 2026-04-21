@@ -4,12 +4,12 @@ from decimal import Decimal
 
 
 class Category(models.Model):
-    """Категория товара"""
-    name = models.CharField(max_length=100, unique=True, verbose_name="Название категории")
+    """Раздел каталога книг (жанр, учебная дисциплина и т.п.)"""
+    name = models.CharField(max_length=100, unique=True, verbose_name="Название раздела")
 
     class Meta:
-        verbose_name = "Категория"
-        verbose_name_plural = "Категории"
+        verbose_name = "Раздел каталога"
+        verbose_name_plural = "Разделы каталога"
         ordering = ['name']
 
     def __str__(self):
@@ -17,12 +17,12 @@ class Category(models.Model):
 
 
 class Manufacturer(models.Model):
-    """Производитель товара"""
-    name = models.CharField(max_length=100, unique=True, verbose_name="Название производителя")
+    """Издательство"""
+    name = models.CharField(max_length=100, unique=True, verbose_name="Название издательства")
 
     class Meta:
-        verbose_name = "Производитель"
-        verbose_name_plural = "Производители"
+        verbose_name = "Издательство"
+        verbose_name_plural = "Издательства"
         ordering = ['name']
 
     def __str__(self):
@@ -30,7 +30,7 @@ class Manufacturer(models.Model):
 
 
 class Supplier(models.Model):
-    """Поставщик товара"""
+    """Поставщик книг (оптовик, дистрибьютор)"""
     name = models.CharField(max_length=100, unique=True, verbose_name="Название поставщика")
 
     class Meta:
@@ -57,11 +57,11 @@ class Unit(models.Model):
 
 
 class Product(models.Model):
-    """Товар"""
-    name = models.CharField(max_length=200, verbose_name="Название товара")
-    category = models.ForeignKey(Category, on_delete=models.CASCADE, verbose_name="Категория")
-    description = models.TextField(blank=True, verbose_name="Описание")
-    manufacturer = models.ForeignKey(Manufacturer, on_delete=models.CASCADE, verbose_name="Производитель")
+    """Книга в каталоге"""
+    name = models.CharField(max_length=200, verbose_name="Название книги")
+    category = models.ForeignKey(Category, on_delete=models.CASCADE, verbose_name="Раздел каталога")
+    description = models.TextField(blank=True, verbose_name="Аннотация")
+    manufacturer = models.ForeignKey(Manufacturer, on_delete=models.CASCADE, verbose_name="Издательство")
     supplier = models.ForeignKey(Supplier, on_delete=models.CASCADE, verbose_name="Поставщик")
     price = models.DecimalField(
         max_digits=10,
@@ -73,7 +73,7 @@ class Product(models.Model):
     quantity = models.IntegerField(
         default=0,
         validators=[MinValueValidator(0)],
-        verbose_name="Количество на складе"
+        verbose_name="Остаток на складе (экз.)"
     )
     discount = models.DecimalField(
         max_digits=5,
@@ -86,12 +86,12 @@ class Product(models.Model):
         upload_to='products/',
         blank=True,
         null=True,
-        verbose_name="Изображение товара"
+        verbose_name="Обложка"
     )
 
     class Meta:
-        verbose_name = "Товар"
-        verbose_name_plural = "Товары"
+        verbose_name = "Книга"
+        verbose_name_plural = "Книги"
         ordering = ['name']
 
     def __str__(self):
@@ -106,5 +106,5 @@ class Product(models.Model):
 
     @property
     def is_available(self):
-        """Проверка доступности товара"""
+        """Проверка наличия книги на складе"""
         return self.quantity > 0

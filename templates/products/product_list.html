@@ -1,15 +1,15 @@
 {% extends 'base/base.html' %}
 {% load static %}
 
-{% block title %}Каталог электрозапчастей{% endblock %}
+{% block title %}Каталог книг{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1><i class="bi bi-list-ul"></i> Каталог электрозапчастей</h1>
+    <h1><i class="bi bi-journal-richtext"></i> Каталог книг</h1>
 
     {% if user.is_authenticated and user.is_superuser %}
     <a href="{% url 'products:product_create' %}" class="btn btn-success">
-        <i class="bi bi-plus-circle"></i> Добавить электрозапчасть
+        <i class="bi bi-plus-circle"></i> Добавить книгу
     </a>
     {% endif %}
 </div>
@@ -22,7 +22,7 @@
             <div class="col-md-4">
                 <label for="search" class="form-label">Поиск по каталогу</label>
                 <input type="text" class="form-control" id="search" name="search" value="{{ search_query }}"
-                    placeholder="Поиск по электрозапчастям...">
+                    placeholder="Поиск по названию, аннотации, разделу...">
             </div>
 
             <div class="col-md-3">
@@ -58,7 +58,7 @@
 </div>
 {% endif %}
 
-<!-- Таблица товаров -->
+<!-- Таблица книг -->
 <div class="card">
     <div class="card-body">
         {% if page_obj %}
@@ -66,11 +66,11 @@
             <table class="table table-hover">
                 <thead class="table-light">
                     <tr>
-                        <th>Изображение</th>
+                        <th>Обложка</th>
                         <th>Название</th>
-                        <th>Категория</th>
-                        <th>Описание</th>
-                        <th>Производитель</th>
+                        <th>Раздел</th>
+                        <th>Аннотация</th>
+                        <th>Издательство</th>
                         <th>Поставщик</th>
                         <th>Цена</th>
                         <th>Ед. изм.</th>
@@ -122,7 +122,7 @@
                                 </a>
                                 <a href="{% url 'products:product_delete' product.pk %}"
                                     class="btn btn-sm btn-outline-danger"
-                                    onclick="return confirm('Вы уверены, что хотите удалить этот товар?')">
+                                    onclick="return confirm('Удалить эту книгу из каталога?')">
                                     <i class="bi bi-trash"></i>
                                 </a>
                             </div>
@@ -136,7 +136,7 @@
 
         <!-- Пагинация -->
         {% if page_obj.has_other_pages %}
-        <nav aria-label="Пагинация товаров">
+        <nav aria-label="Пагинация каталога">
             <ul class="pagination justify-content-center">
                 {% if page_obj.has_previous %}
                 <li class="page-item">
@@ -175,7 +175,7 @@
         {% else %}
         <div class="text-center py-5">
             <i class="bi bi-inbox-fill text-muted" style="font-size: 3rem;"></i>
-            <h4 class="text-muted mt-3">Электрозапчасти не найдены</h4>
+            <h4 class="text-muted mt-3">Книги не найдены</h4>
             <p class="text-muted">Попробуйте изменить параметры поиска или фильтрации.</p>
         </div>
         {% endif %}
@@ -204,18 +204,8 @@
     supplierSelect.addEventListener('change', () => productFiltersForm.submit());
     sortSelect.addEventListener('change', () => productFiltersForm.submit());
 
-    const adminRows = document.querySelectorAll('.admin-editable-row');
-    adminRows.forEach((row) => {
-        row.addEventListener('click', (event) => {
-            if (event.target.closest('a, button, input, select, textarea')) {
-                return;
-            }
-            const targetUrl = row.dataset.editUrl;
-            if (targetUrl) {
-                window.location.href = targetUrl;
-            }
-        });
-    });
+    // TODO(student): по клику на строку таблицы (класс admin-editable-row, data-edit-url)
+    // открывать страницу редактирования, игнорируя клики по ссылкам и кнопкам.
 </script>
 {% endif %}
 {% endblock %}

@@ -17,7 +17,7 @@
                     {% csrf_token %}
                     {% if product %}
                     <div class="mb-3">
-                        <label class="form-label">ID товара</label>
+                        <label class="form-label">ID записи</label>
                         <input type="text" class="form-control" value="{{ product.id }}" readonly>
                     </div>
                     {% endif %}
@@ -172,21 +172,7 @@
 
 {% block extra_js %}
 <script>
-    const productFormLockKey = 'product_form_edit_lock';
-    const currentProductLockValue = '{{ product.id|default:"create" }}';
-    const lockValue = localStorage.getItem(productFormLockKey);
-
-    if (lockValue && lockValue !== currentProductLockValue) {
-        alert('Форма редактирования уже открыта в другой вкладке. Закройте ее перед продолжением.');
-        window.location.href = "{% url 'products:product_list' %}";
-    } else {
-        localStorage.setItem(productFormLockKey, currentProductLockValue);
-    }
-
-    window.addEventListener('beforeunload', () => {
-        if (localStorage.getItem(productFormLockKey) === currentProductLockValue) {
-            localStorage.removeItem(productFormLockKey);
-        }
-    });
+    // TODO(student): опционально — защита от одновременного редактирования в двух вкладках
+    // (localStorage + beforeunload; раньше логика была здесь).
 </script>
 {% endblock %}
